@@ -1,0 +1,29 @@
+# Production overrides. image.tag is only changed by the "Promote to production" workflow.
+image:
+  tag: "latest"
+
+env:
+  APP_ENV: production
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+ingress:
+  enabled: true
+  host: sample-app.example.com
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod

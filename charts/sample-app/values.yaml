@@ -1,0 +1,57 @@
+# Default values. Per-environment overrides live in /environments/<env>/values.yaml
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/aldicovo/gitops-starter
+  tag: "latest"        # CI overwrites this per environment
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+env:
+  APP_ENV: local
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+  className: nginx      # MicroK8s: "public"
+  host: sample-app.local
+  tls: false
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

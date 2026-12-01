@@ -1,0 +1,23 @@
+# Scoped AppProject: limits which repo and namespaces the demo apps can touch.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # create project before apps
+spec:
+  description: gitops-starter demo applications
+  sourceRepos:
+    - https://github.com/aldiCovo/gitops-starter.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: sample-app-staging
+    - server: https://kubernetes.default.svc
+      namespace: sample-app-production
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

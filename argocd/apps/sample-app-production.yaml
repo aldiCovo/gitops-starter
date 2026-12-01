@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-app-production
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: demo
+  source:
+    repoURL: https://github.com/aldiCovo/gitops-starter.git
+    targetRevision: main
+    path: charts/sample-app
+    helm:
+      releaseName: sample-app
+      valueFiles:
+        - ../../environments/production/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sample-app-production
+  syncPolicy:
+    automated:          # production: auto-sync, but tag only changes via the promote workflow (PR-reviewed)
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

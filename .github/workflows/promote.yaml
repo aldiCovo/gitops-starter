@@ -1,0 +1,29 @@
+name: Promote staging -> production
+
+# Manual trigger. Opens a PR that copies the staging image tag to production,
+# so every production change is reviewed and auditable in git history.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy tag from staging to production
+        run: |
+          TAG=$(yq '.image.tag' environments/staging/values.yaml)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          yq -i '.image.tag = strenv(TAG)' environments/production/values.yaml
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: promote/${{ env.TAG }}
+          commit-message: "chore(production): promote ${{ env.TAG }}"
+          title: "Promote ${{ env.TAG }} to production"
+          body: |
+            Promotes image `${{ env.TAG }}` (currently running in staging) to production.
+            Merge to deploy — ArgoCD will sync automatically.
