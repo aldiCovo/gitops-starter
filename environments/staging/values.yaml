@@ -1,12 +1,9 @@
 # Staging overrides. image.tag is updated automatically by CI on every push to main.
 replicaCount: 1
-
 image:
-  tag: "latest"
-
+  tag: "sha-e2c84ca"
 env:
   APP_ENV: staging
-
 ingress:
   enabled: true
   host: sample-app.staging.local
